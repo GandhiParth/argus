@@ -6,6 +6,7 @@ Usage from your project root:
                        short_watchlist_df, ipo_df,
                        output_path="argus_dashboard.html")
 """
+
 from __future__ import annotations
 
 import json
@@ -57,7 +58,9 @@ def _records(frame: Any, name: str) -> list[dict[str, Any]]:
     else:
         rows = list(frame)
     if not all(isinstance(row, dict) for row in rows):
-        raise TypeError(f"{name} must be a Polars DataFrame or iterable of dictionaries")
+        raise TypeError(
+            f"{name} must be a Polars DataFrame or iterable of dictionaries"
+        )
     return [_json_safe(row) for row in rows]
 
 
@@ -90,12 +93,16 @@ def generate_dashboard(
         separators=(",", ":"),
     )
     # Prevent embedded data from prematurely closing the JSON script element.
-    dashboard_json = (dashboard_json.replace("<", "\\u003c")
-                      .replace(">", "\\u003e")
-                      .replace("&", "\\u0026"))
+    dashboard_json = (
+        dashboard_json.replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+    )
 
     env = Environment(
-        loader=FileSystemLoader([str(TEMPLATE_DIR), str(STATIC_DIR / "css"), str(STATIC_DIR / "js")]),
+        loader=FileSystemLoader(
+            [str(TEMPLATE_DIR), str(STATIC_DIR / "css"), str(STATIC_DIR / "js")]
+        ),
         autoescape=select_autoescape(["html", "xml"]),
     )
     template = env.get_template("dashboard.html")

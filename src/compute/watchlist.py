@@ -63,6 +63,11 @@ def long_watchlist(
             how="left",
         )
         .drop("scan_flag", "rs_flag", "macro_economic_sector", "basic_industry")
+        .sort(
+            ["sector_rank", "rs"],
+            descending=[False, True],
+            nulls_last=True,
+        )
         .collect()
     )
 
