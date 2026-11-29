@@ -103,9 +103,9 @@ def generate_dashboard(
         loader=FileSystemLoader(
             [str(TEMPLATE_DIR), str(STATIC_DIR / "css"), str(STATIC_DIR / "js")]
         ),
-        autoescape=select_autoescape(["html", "xml"]),
+        autoescape=select_autoescape(["html", "xml", "j2"]),
     )
-    template = env.get_template("dashboard.html")
+    template = env.get_template("dashboard.j2")
     html = template.render(
         dashboard_data_json=dashboard_json,
         sector_rank_data=sectors,

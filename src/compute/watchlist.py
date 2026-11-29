@@ -80,13 +80,7 @@ def short_watchlist(data: pl.DataFrame | pl.LazyFrame) -> pl.DataFrame:
         data.lazy()
         .filter(pl.col("rs_flag") & pl.col("fno_flag"))
         .select(
-            [
-                "symbol",
-                "scan_type",
-                "rs",
-                "rs_prev_week",
-                "change_in_rank",
-            ]
+            ["symbol", "scan_type", "rs", "rs_prev_week", "change_in_rank", "scan_flag"]
         )
         .collect()
     )

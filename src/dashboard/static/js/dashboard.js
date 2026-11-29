@@ -166,9 +166,9 @@ function renderLong() {
       <td class="${rankClass}">${signed(stock.change_in_rank, 0)}</td>
       <td>${escapeHtml(stock.sector)}</td>
       <td class="muted">${escapeHtml(stock.industry)}</td>
-      <td>${flag(stock.fno_flag)}</td>
       <td>${flag(stock.close_sma_200_flag)}</td>
       <td>${flag(stock['52w_high_flag'])}</td>
+      <td>${flag(stock.fno_flag)}</td>
     </tr>`;
   }).join('') || '<tr><td colspan="10" class="empty">No stocks match these filters.</td></tr>';
   updateSelectVisible('longRows', 'selectVisibleLong');
@@ -176,8 +176,15 @@ function renderLong() {
 
 function renderShort() {
   const sort = $('shortSort').value;
+  const scanFlag = $('shortScanFlag').value;
   const query = $('shortSearch').value.trim().toLowerCase();
-  const rows = shortStocks.filter((stock) => String(stock.symbol ?? '').toLowerCase().includes(query));
+  const rows = shortStocks.filter((stock) => {
+    const matchesSymbol = String(stock.symbol ?? '').toLowerCase().includes(query);
+    const parsedFlag = boolValue(stock.scan_flag);
+    const matchesFlag = scanFlag === 'all'
+      || (parsedFlag !== null ? String(parsedFlag) === scanFlag : String(stock.scan_flag ?? '') === scanFlag);
+    return matchesSymbol && matchesFlag;
+  });
   rows.sort((a, b) => {
     if (sort === 'rank') return Number(a.change_in_rank) - Number(b.change_in_rank);
     if (sort === 'symbol') return String(a.symbol).localeCompare(String(b.symbol));
@@ -192,9 +199,8 @@ function renderShort() {
       <td>${number(stock.rs)}</td>
       <td class="muted">${number(stock.rs_prev_week)}</td>
       <td class="red">${signed(stock.change_in_rank, 0)}</td>
-      <td><span class="tag">${escapeHtml(stock.scan_type)}</span></td>
     </tr>`;
-  }).join('') || '<tr><td colspan="6" class="empty">No matching stocks.</td></tr>';
+  }).join('') || '<tr><td colspan="5" class="empty">No matching stocks.</td></tr>';
   updateSelectVisible('shortRows', 'selectVisibleShort');
 }
 
@@ -260,6 +266,7 @@ $('resetLong').addEventListener('click', () => {
   renderLong();
 });
 $('shortSort').addEventListener('change', renderShort);
+$('shortScanFlag').addEventListener('change', renderShort);
 $('shortSearch').addEventListener('input', renderShort);
 $('ipoSearch').addEventListener('input', renderIpo);
 $('sectorSearch').addEventListener('input', renderSectors);
@@ -304,3 +311,4 @@ renderLong();
 renderShort();
 renderIpo();
 updateBasket();
+
