@@ -1,4 +1,6 @@
 import logging
+import shutil
+import subprocess
 from datetime import datetime
 from pathlib import Path
 
@@ -141,4 +143,33 @@ def data_processing(
         output_path=file_paths.dashboard,
     )
 
+    destination = file_paths.deploy_path
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(output_file, destination)
+
     logger.info(f"Dashboard generated: {output_file}")
+
+
+def git_commit_push(date: str) -> None:
+    repo_dir = Path.home() / "argus_store"
+
+    def run_git(*args):
+        subprocess.run(
+            ["git", "-C", str(repo_dir), *args],
+            check=True,
+        )
+
+    run_git("add", ".")
+
+    # Commit only if there are staged changes
+    result = subprocess.run(["git", "-C", str(repo_dir), "diff", "--cached", "--quiet"])
+
+    if result.returncode == 0:
+        print("No changes to commit.")
+        return
+
+    if result.returncode != 1:
+        raise RuntimeError("Unable to check Git changes.")
+
+    run_git("commit", "-m", f"Adding data for date {date}")
+    run_git("push", "origin", "main")

@@ -1,14 +1,16 @@
 import argparse
 import logging
+import shutil
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from nse import NSE
 
 from conf import KITE_CREDENTIALS_PATH
+from config.base import StorageConfig
 from config.compute import ScannerConfig
 from config.file_paths import FilePathConfig
-from process_helper import data_processing, kite_process
+from process_helper import data_processing, git_commit_push, kite_process
 from utils import setup_logger
 
 logger = logging.getLogger(__name__)
@@ -63,6 +65,10 @@ def process():
     file_paths = FilePathConfig(end_date_str)
     nse_api = NSE(".")
 
+    del_folder = StorageConfig().tmp_root()
+    if del_folder.exists():
+        shutil.rmtree(del_folder)
+
     run_pipeline(
         end_date=end_date,
         hist_data_lookback=15,
@@ -70,6 +76,7 @@ def process():
         nse_api=nse_api,
         scan_conf=ScannerConfig,
     )
+    git_commit_push(date=end_date_str)
 
 
 if __name__ == "__main__":

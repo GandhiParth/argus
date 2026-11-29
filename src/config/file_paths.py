@@ -56,4 +56,8 @@ class FilePathConfig:
 
     @property
     def dashboard(self) -> Path:
-        return StorageConfig().store_root(self.end_date_str) / "dashboard.html"
+        return StorageConfig().store_root(self.end_date_str) / "index.html"
+
+    @property
+    def deploy_path(self) -> Path:
+        return StorageConfig().store_root("../public") / "index.html"

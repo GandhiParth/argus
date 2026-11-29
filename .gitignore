@@ -17,3 +17,6 @@ wheels/
 
 # Cookies Txt
 cookies.txt
+
+# Logs
+logs/
