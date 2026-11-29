@@ -27,6 +27,7 @@ def run_scanner(
     fno_stocks: pl.DataFrame,
     end_date: datetime,
     scan_conf: ScannerConfig,
+    file_paths: FilePathConfig,
 ):
 
     start_date = end_date - relativedelta(months=scan_conf.LOOKBACK_MONTHS)
@@ -217,6 +218,10 @@ def run_scanner(
         )
         .collect()
     )
+
+    long_filter_df.write_csv(file_paths.long_stocks)
+    short_filter_df.write_csv(file_paths.short_stocks)
+    ind_df.write_csv(file_paths.indicator_data)
 
     return long_filter_df, short_filter_df, ind_df
 

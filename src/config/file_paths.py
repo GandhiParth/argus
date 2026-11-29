@@ -53,3 +53,7 @@ class FilePathConfig:
     @property
     def indicator_data(self) -> Path:
         return StorageConfig().store_root(self.end_date_str) / "indicator_data.csv"
+
+    @property
+    def dashboard(self) -> Path:
+        return StorageConfig().store_root(self.end_date_str) / "dashboard.html"

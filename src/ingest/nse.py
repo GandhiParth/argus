@@ -98,6 +98,47 @@ def fetch_nse_hist_data(
     )
 
 
+def fetch_nse_indices_data(
+    kite_conn,
+    start_date: str,
+    end_date: str,
+    frequency: str,
+):
+    """
+    start_date: str in YYYY-MM-DD HH:MM:SS
+    frequency
+    """
+
+    ins_df = fetch_instruments(kite_conn, exchange=kite_conn.EXCHANGE_NSE)
+    ins_df = ins_df.filter(
+        pl.col("symbol").is_in(["NIFTY MIDSML 400", "NIFTY SMLCAP 250"])
+    ).select("symbol", "instrument_token")
+
+    logger.info(f"NSE Indices Data will be fetched for {ins_df.height} symbols")
+
+    kite_hist = KiteHistorical(
+        kite_conn,
+        instruments_df=ins_df,
+        config=KiteConfig,
+    )
+
+    _tbl_name = KiteConfig.get_db_tbl(
+        data_type=KiteConfig.TYP_INDICES, frequency=frequency, failed_tbl=False
+    )
+    _fl_tbl_name = KiteConfig.get_db_tbl(
+        data_type=KiteConfig.TYP_INDICES, frequency=frequency, failed_tbl=True
+    )
+
+    kite_hist.get_historical_data(
+        start_date=start_date,
+        end_date=end_date,
+        frequency=frequency,
+        db_conn=KiteConfig.DB_CONN,
+        insert_table_name=_tbl_name,
+        failed_table_name=_fl_tbl_name,
+    )
+
+
 def fetch_nse_fno_stocks(kite_conn, save_path: str) -> pl.DataFrame:
 
     ins_df = fetch_instruments(kite=kite_conn, exchange=kite_conn.EXCHANGE_NFO)
