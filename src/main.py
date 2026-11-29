@@ -65,10 +65,6 @@ def process():
     file_paths = FilePathConfig(end_date_str)
     nse_api = NSE(".")
 
-    del_folder = StorageConfig().tmp_root()
-    if del_folder.exists():
-        shutil.rmtree(del_folder)
-
     run_pipeline(
         end_date=end_date,
         hist_data_lookback=15,
@@ -77,6 +73,10 @@ def process():
         scan_conf=ScannerConfig,
     )
     git_commit_push(date=end_date_str)
+
+    del_folder = StorageConfig().tmp_root()
+    if del_folder.exists():
+        shutil.rmtree(del_folder)
 
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@ class ScannerConfig:
 
     LOOKBACK_MONTHS = 3
 
-    LONG_RS = 70
+    LONG_RS = 75
     SHORT_RS = 40
 
     PCT_OFF_52W_HIGH = 30
