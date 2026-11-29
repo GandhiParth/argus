@@ -88,9 +88,7 @@ def data_processing(
 
     ## Calculate RS ##
 
-    base_population_stocks_list = (
-        base_population_data.select("symbol").collect().get_column("symbol").to_list()
-    )
+    base_population_stocks_list = base_population_data.get_column("symbol").to_list()
 
     _ind_tbl_name = KiteConfig.get_db_tbl(
         data_type=KiteConfig.TYP_INDICES, frequency=frequency, failed_tbl=False

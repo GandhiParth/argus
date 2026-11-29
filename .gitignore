@@ -14,3 +14,6 @@ wheels/
 
 # CSV files
 *.csv
+
+# Cookies Txt
+cookies.txt

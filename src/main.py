@@ -53,7 +53,7 @@ def run_pipeline(
     )
 
 
-def main():
+def process():
     args = _parse_args()
 
     end_date = args.date or datetime.now(ZoneInfo("Asia/Kolkata")).replace(
@@ -70,3 +70,7 @@ def main():
         nse_api=nse_api,
         scan_conf=ScannerConfig,
     )
+
+
+if __name__ == "__main__":
+    process()
