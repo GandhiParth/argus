@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARGUS — Market Intelligence</title>
+  <style>
+    {% include "dashboard.css" %}
+  </style>
+  <script id="dashboard-data" type="application/json">{{ dashboard_data_json | safe }}</script>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">A</div> ARGUS
+    </div>
+    <nav class="nav" aria-label="Main navigation">
+      {% for page, label in [('overview', 'Overview'), ('sectors', 'Sectors'), ('long', 'Long'), ('short', 'Short'),
+      ('ipo', 'IPOs')] %}
+      <button type="button" data-page="{{ page }}" class="{% if loop.first %}active{% endif %}">{{ label }}</button>
+      {% endfor %}
+    </nav>
+    <div class="top-meta"><span><i class="dot"></i> EOD DATA</span><span class="date-pill">{{ as_of_date }}</span></div>
+  </header>
+
+  <main>
+    <section id="overview" class="page">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">MARKET INTELLIGENCE</div>
+          <h1>Market overview</h1>
+          <div class="sub">A snapshot of market conditions and scanner activity.</div>
+        </div>
+        <span class="date-pill">DATA AS OF {{ as_of_date }}</span>
+      </div>
+      <div class="grid four">
+        {% for index_name in ['NIFTY 50', 'NIFTY BANK', 'NIFTY MIDCAP', 'NIFTY SMALLCAP'] %}
+        <div class="card">
+          <div class="card-label">{{ index_name }}</div>
+          <div class="big muted">—</div>
+          <div class="change muted">Index data coming soon</div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="section-title">
+        <h2>Market breadth</h2><span>PLANNED MODULE</span>
+      </div>
+      <div class="placeholder">
+        <div>
+          <div class="placeholder-icon">⌁</div><strong>Market breadth is under development</strong>
+          <p>Advance/decline, stocks above key moving averages, new highs/lows and other breadth indicators can live
+            here when the underlying data is available.</p>
+        </div>
+      </div>
+      <div class="section-title">
+        <h2>Scanner highlights</h2><span>Latest scan</span>
+      </div>
+      <div class="grid three">
+        {% set leader = sector_rank_data[0] if sector_rank_data else none %}
+        <div class="card">
+          <div class="card-label">LEADING SECTOR</div>
+          <div class="big">{{ leader.sector if leader else '—' }}</div>
+          <div class="change {{ 'green' if leader and (leader.rs_change or 0) >= 0 else 'red' }}">{% if leader %}RS {{
+            '%.1f'|format(leader.rs) }} · {{ '%+.1f'|format(leader.rs_pct_change or 0) }}%{% else %}No sector data{%
+            endif %}</div>
+        </div>
+        <div class="card">
+          <div class="card-label">LONG WATCHLIST</div>
+          <div class="big">{{ long_watchlist_data|length }} <span class="muted small-unit">stocks</span></div>
+          <div class="change muted">Based on latest scan</div>
+        </div>
+        <div class="card">
+          <div class="card-label">SHORT WATCHLIST</div>
+          <div class="big">{{ short_watchlist_data|length }} <span class="muted small-unit">stocks</span></div>
+          <div class="change muted">Based on latest scan</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sectors" class="page hidden">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">RELATIVE STRENGTH</div>
+          <h1>Sector rankings</h1>
+          <div class="sub">Identify where relative strength is building — and where it is fading.</div>
+        </div><span class="date-pill">WEEKLY COMPARISON</span>
+      </div>
+      <div class="section-title">
+        <h2>Top 3 sectors</h2><span>Ranked by current RS</span>
+      </div>
+      <div class="grid three" id="top-sector-cards">
+        {% for sector in sector_rank_data[:3] %}
+        <div class="card sector-card">
+          <div class="rank">#{{ '%02d'|format(sector.sector_rank) }}{% if loop.first %} · LEADER{% else %} · TOP
+            SECTOR{% endif %}</div>
+          <div class="sector-name">{{ sector.sector }}</div>
+          <div class="sector-bottom">
+            <div>
+              <div class="sector-rs">{{ '%.1f'|format(sector.rs) }}</div>
+              <div class="change {{ 'green' if (sector.rs_change or 0) >= 0 else 'red' }}">{{
+                '%+.1f'|format(sector.rs_change or 0) }} RS change</div>
+            </div>
+            <div class="muted card-stock-count">{{ sector.stock_count }} stocks</div>
+          </div>
+        </div>
+        {% else %}<div class="empty">No sector data available.</div>{% endfor %}
+      </div>
+      <div class="section-title">
+        <h2>Full sector ranking</h2><span>Click column headers to sort</span>
+      </div>
+      <div class="table-wrap">
+        <div class="table-tools"><span class="muted">All sectors</span><input class="search" id="sectorSearch"
+            placeholder="Search sector…"></div>
+        <div class="table-scroll">
+          <table id="sectorTable">
+            <thead>
+              <tr>
+                <th data-sort="sector_rank">Rank ↕</th>
+                <th data-sort="sector">Sector ↕</th>
+                <th data-sort="stock_count">Stocks ↕</th>
+                <th data-sort="rs">RS ↕</th>
+                <th data-sort="rs_prev_week">Prev RS ↕</th>
+                <th data-sort="rs_change">RS Change ↕</th>
+                <th data-sort="rs_pct_change">Change % ↕</th>
+                <th data-sort="score">Score ↕</th>
+              </tr>
+            </thead>
+            <tbody id="sectorRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="long" class="page hidden">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">BULLISH SCANNER</div>
+          <h1>Long watchlist</h1>
+          <div class="sub">Narrow the universe by sector strength and technical conditions.</div>
+        </div><span class="pill"><i class="dot"></i> LONG BIAS</span>
+      </div>
+      <div class="filters">
+        <div class="filter"><label for="topN">Sector rank</label><select id="topN">
+            <option value="all">All sectors</option>
+            <option value="3">Top 3</option>
+            <option value="5">Top 5</option>
+            <option value="10">Top 10</option>
+          </select></div>
+        <div class="filter"><label for="sectorMulti">Manual sectors</label><select id="sectorMulti"
+            class="sector-select" multiple size="1" title="Use Ctrl/Cmd to select multiple sectors">
+            {% for sector in sector_rank_data %}<option value="{{ sector.sector }}">{{ sector.sector }}</option>{%
+            endfor %}
+          </select></div>
+        <div class="filter"><label for="sma">SMA 200 slope</label><select id="sma">
+            <option value="all">All</option>
+            <option value="true">True</option>
+            <option value="false">False</option>
+          </select></div>
+        <div class="filter"><label for="high">52-week high</label><select id="high">
+            <option value="all">All</option>
+            <option value="true">True</option>
+            <option value="false">False</option>
+          </select></div>
+        <div class="filter"><label for="fno">F&amp;O</label><select id="fno">
+            <option value="all">All</option>
+            <option value="true">True</option>
+            <option value="false">False</option>
+          </select></div>
+        <button type="button" class="action" id="resetLong">Reset filters</button>
+      </div>
+      <div class="countline"><span><strong id="longCount">0 / 0</strong> stocks matching filters</span><span>Sorted by
+          RS</span></div>
+      <div class="table-wrap">
+        <div class="table-tools"><input class="search" id="longSearch"
+            placeholder="Search symbol, sector or industry…"><span class="muted helper-text">Select rows to add to
+            clipboard</span></div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th><input type="checkbox" class="checkbox" id="selectVisibleLong" title="Select visible"></th>
+                <th>Symbol</th>
+                <th>RS</th>
+                <th>Prev RS</th>
+                <th>Rank Δ</th>
+                <th>Sector</th>
+                <th>Industry</th>
+                <th>200 SMA</th>
+                <th>52W High</th>
+                <th>F&amp;O</th>
+              </tr>
+            </thead>
+            <tbody id="longRows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="footer-note">Manual sector selection can be combined with the Top N filter. Use Ctrl (Windows/Linux)
+        or Cmd (Mac) to select multiple sectors.</div>
+    </section>
+
+    <section id="short" class="page hidden">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">BEARISH SCANNER</div>
+          <h1>Short watchlist</h1>
+          <div class="sub">Stocks showing relative weakness in the current scan.</div>
+        </div><span class="pill short-pill">● SHORT BIAS</span>
+      </div>
+      <div class="filters">
+        <div class="filter"><label for="shortSort">Sort by</label><select id="shortSort">
+            <option value="rs">RS — lowest first</option>
+            <option value="rank">Rank change</option>
+            <option value="symbol">Symbol A–Z</option>
+          </select></div>
+        <div class="filter"><label for="shortScanFlag">scan_flag</label><select id="shortScanFlag">
+            <option value="all">All</option>
+            <option value="true">True</option>
+            <option value="false">False</option>
+          </select></div>
+        <div class="filter"><label for="shortSearch">Search</label><input class="search" id="shortSearch"
+            placeholder="Search symbol…"></div>
+      </div>
+      <div class="countline"><span><strong id="shortCount">0</strong> stocks</span><span>Latest scan</span></div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th><input type="checkbox" class="checkbox" id="selectVisibleShort"></th>
+                <th>Symbol</th>
+                <th>RS</th>
+                <th>Prev RS</th>
+                <th>Rank Δ</th>
+              </tr>
+            </thead>
+            <tbody id="shortRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="ipo" class="page hidden">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">NEW LISTINGS</div>
+          <h1>IPO universe</h1>
+          <div class="sub">A focused list of IPO stocks available in your scanner universe.</div>
+        </div><span class="pill">IPO STOCKS</span>
+      </div>
+      <div class="filters">
+        <div class="filter"><label for="ipoSearch">Search</label><input class="search" id="ipoSearch"
+            placeholder="Search symbol…"></div>
+      </div>
+      <div class="countline"><span><strong id="ipoCount">0</strong> stocks</span><span>Latest scan</span></div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th><input type="checkbox" class="checkbox" id="selectVisibleIpo"></th>
+                <th>Symbol</th>
+              </tr>
+            </thead>
+            <tbody id="ipoRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="basket" id="basket">
+    <div class="basket-title"><span id="basketPage">PAGE CLIPBOARD</span> <span class="basket-count" id="basketCount">0
+        selected</span></div>
+    <div class="basket-preview" id="basketPreview">Open a watchlist page to select stocks.</div>
+    <div class="basket-actions"><button type="button" class="action" id="copyPlain">Copy symbols</button><button
+        type="button" class="action primary" id="copyNse">Copy NSE format</button><button type="button" class="action"
+        id="clearBasket">Clear</button></div>
+  </div>
+  <script>
+    {% include "dashboard.js" %}
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,22 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Parquet files
+*.parquet
+
+# CSV files
+*.csv
+
+# Cookies Txt
+cookies.txt
+
+# Logs
+logs/
