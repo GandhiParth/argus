@@ -65,6 +65,8 @@ def process():
     file_paths = FilePathConfig(end_date_str)
     nse_api = NSE(".")
 
+    logger.info(f"Running for date: {end_date_str}")
+
     run_pipeline(
         end_date=end_date,
         hist_data_lookback=15,

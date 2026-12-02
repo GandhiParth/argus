@@ -141,6 +141,7 @@ def data_processing(
         short_watchlist_df=short_watchlist_data,
         ipo_df=ipo_watchlist_data,
         output_path=file_paths.dashboard,
+        as_of_date=end_date.strftime("%d %b %Y").upper(),
     )
 
     destination = file_paths.deploy_path
