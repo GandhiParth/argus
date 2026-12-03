@@ -64,13 +64,8 @@ def process():
     )
     end_date_str = end_date.strftime("%Y-%m-%d")
     file_paths = FilePathConfig(end_date_str)
-    # nse_api = NSE(
-    #     ".",
-    #     use_http2=False,
-    #     timeout=30,
-    # )
-
-    nse_api = NSEClient(requests_per_second=2)
+    nse_api = NSE(".")
+    # nse_api = NSEClient(requests_per_second=2)
 
     logger.info(f"Running for date: {end_date_str}")
 
